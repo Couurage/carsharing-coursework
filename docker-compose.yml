@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: carsharing
+      POSTGRES_USER: carsharing
+      POSTGRES_PASSWORD: carsharing
+    ports:
+      - '55450:5432'
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - carsharing_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U carsharing -d carsharing']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://carsharing:carsharing@db:5432/carsharing
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '8000:8000'
+
+volumes:
+  carsharing_pgdata:
