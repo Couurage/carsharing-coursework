@@ -107,7 +107,7 @@ erDiagram
         timestamptz resolved_at
     }
     clients ||--o{ support_tickets : references
-    rentals ||--o{ support_tickets : references
+    rentals |o--o{ support_tickets : references
 ```
 
 Все внешние ключи показаны на диаграмме. NULL допускается у связи обращения с арендой. Уникальные частичные индексы запрещают две активные аренды одного клиента или автомобиля.
