@@ -1,15 +1,15 @@
 -- Правила применяются и при прямых SQL-запросах.
 CREATE FUNCTION carsharing.validate_rental() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE vehicle carsharing.cars; expiry date;
+DECLARE vehicle carsharing.cars; expiry date; issued date;
 BEGIN
  SELECT * INTO vehicle FROM carsharing.cars WHERE car_id=NEW.car_id FOR UPDATE;
- SELECT license_expires INTO expiry FROM carsharing.clients WHERE client_id=NEW.client_id FOR UPDATE;
+ SELECT license_expires, license_issued INTO expiry, issued FROM carsharing.clients WHERE client_id=NEW.client_id FOR UPDATE;
  IF TG_OP='INSERT' THEN
   IF vehicle.service_status <> 'operational' THEN
    RAISE EXCEPTION 'Автомобиль недоступен' USING ERRCODE='23514';
   END IF;
-  IF expiry < NEW.started_at::date THEN
-   RAISE EXCEPTION 'Водительское удостоверение просрочено' USING ERRCODE='23514';
+  IF (NEW.started_at AT TIME ZONE 'Europe/Moscow')::date NOT BETWEEN issued AND expiry THEN
+   RAISE EXCEPTION 'Водительское удостоверение не действует на дату аренды' USING ERRCODE='23514';
   END IF;
   IF NEW.start_odometer_km < vehicle.odometer_km THEN
    RAISE EXCEPTION 'Пробег не может уменьшаться' USING ERRCODE='23514';
@@ -30,7 +30,7 @@ CREATE FUNCTION carsharing.start_rental(p_client bigint,p_car bigint) RETURNS bi
 DECLARE result bigint;
 BEGIN
  INSERT INTO carsharing.rentals(client_id,car_id,started_at,start_odometer_km)
- SELECT p_client,car_id,clock_timestamp(),odometer_km FROM carsharing.cars WHERE car_id=p_car
+ SELECT p_client,car_id,clock_timestamp(),odometer_km FROM carsharing.cars WHERE car_id=p_car FOR UPDATE
  RETURNING rental_id INTO result;
  IF result IS NULL THEN RAISE EXCEPTION 'Автомобиль не найден'; END IF;
  RETURN result;
