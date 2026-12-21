@@ -57,32 +57,32 @@ CREATE FUNCTION
 CREATE TRIGGER
 CREATE TRIGGER
 DO
- clients 
+ clients
 ---------
       16
 (1 row)
 
- cars 
+ cars
 ------
    13
 (1 row)
 
- rentals 
+ rentals
 ---------
       42
 (1 row)
 
- payments 
+ payments
 ----------
        67
 (1 row)
 
- available_cars 
+ available_cars
 ----------------
               8
 (1 row)
 
- maintenance_queue 
+ maintenance_queue
 -------------------
                  2
 (1 row)
