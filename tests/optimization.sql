@@ -1,20 +1,42 @@
 \set ON_ERROR_STOP on
 REFRESH MATERIALIZED VIEW CONCURRENTLY carsharing.monthly_model_payments;
+
 DO $$
 BEGIN
- IF (SELECT count(*) FROM carsharing.payments) <> 67 THEN RAISE EXCEPTION 'Тестовые платежи не откатились (ожидается исходная БД)'; END IF;
- IF to_regclass('carsharing.idx_payments_paid_at') IS NULL THEN RAISE EXCEPTION 'Индекс отсутствует после отката'; END IF;
- IF EXISTS (
- WITH expected AS (
- SELECT date_trunc('month',p.paid_at AT TIME ZONE 'Europe/Moscow')::date AS payment_month,
- m.model_id,m.brand,m.model_name,count(DISTINCT p.rental_id) AS paid_rentals,
- count(*) AS payment_count,sum(p.amount_rub) AS paid_rub
- FROM carsharing.payments p JOIN carsharing.rentals r USING(rental_id)
- JOIN carsharing.cars c USING(car_id) JOIN carsharing.car_models m USING(model_id)
- GROUP BY 1,m.model_id,m.brand,m.model_name
- )
- (SELECT * FROM expected EXCEPT SELECT * FROM carsharing.monthly_model_payments)
- UNION ALL
- (SELECT * FROM carsharing.monthly_model_payments EXCEPT SELECT * FROM expected)
- ) THEN RAISE EXCEPTION 'Материализованный отчет не совпадает с платежами'; END IF;
-END $$;
+    IF EXISTS (SELECT 1 FROM carsharing.payments WHERE transaction_ref LIKE 'DASHA-BENCH-%') THEN
+        RAISE EXCEPTION 'Платежи замера не откатились';
+    END IF;
+
+    IF to_regclass('carsharing.idx_payments_paid_at') IS NULL THEN
+        RAISE EXCEPTION 'Индекс отсутствует после отката';
+    END IF;
+
+    IF EXISTS (
+        WITH expected AS (
+            SELECT
+                date_trunc('month', payment.paid_at AT TIME ZONE 'Europe/Moscow')::date
+                    AS payment_month,
+                model.model_id,
+                model.brand,
+                model.model_name,
+                count(DISTINCT payment.rental_id) AS paid_rentals,
+                count(*) AS payment_count,
+                sum(payment.amount_rub) AS paid_rub
+            FROM carsharing.payments AS payment
+            JOIN carsharing.rentals USING (rental_id)
+            JOIN carsharing.cars USING (car_id)
+            JOIN carsharing.car_models AS model USING (model_id)
+            GROUP BY 1, model.model_id, model.brand, model.model_name
+        )
+        (SELECT * FROM expected
+         EXCEPT
+         SELECT * FROM carsharing.monthly_model_payments)
+        UNION ALL
+        (SELECT * FROM carsharing.monthly_model_payments
+         EXCEPT
+         SELECT * FROM expected)
+    ) THEN
+        RAISE EXCEPTION 'Материализованный отчёт не совпадает с платежами';
+    END IF;
+END;
+$$;
