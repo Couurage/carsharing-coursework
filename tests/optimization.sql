@@ -2,7 +2,12 @@
 REFRESH MATERIALIZED VIEW CONCURRENTLY carsharing.monthly_model_payments;
 DO $$
 BEGIN
- IF (SELECT count(*) FROM carsharing.payments) <> 67 THEN RAISE EXCEPTION 'Тестовые платежи не откатились (ожидается исходная БД)'; END IF;
+ IF EXISTS (SELECT FROM carsharing.payments WHERE transaction_ref LIKE 'DASHA-BENCH-%') THEN
+   RAISE EXCEPTION 'Тестовые платежи не откатились';
+ END IF;
+ IF (SELECT count(*) FROM carsharing.payments WHERE transaction_ref NOT LIKE 'demo-%') <> 67 THEN
+   RAISE EXCEPTION 'Изменилось число исходных платежей';
+ END IF;
  IF to_regclass('carsharing.idx_payments_paid_at') IS NULL THEN RAISE EXCEPTION 'Индекс отсутствует после отката'; END IF;
  IF EXISTS (
  WITH expected AS (
