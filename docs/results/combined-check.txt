@@ -1,0 +1,43 @@
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+BEGIN
+DO
+ROLLBACK
+REFRESH MATERIALIZED VIEW
+DO
+DO
+ clients
+---------
+      16
+(1 row)
+
+ cars
+------
+   13
+(1 row)
+
+ rentals
+---------
+      42
+(1 row)
+
+ payments
+----------
+       67
+(1 row)
+
+ available_cars
+----------------
+              8
+(1 row)
+
+ maintenance_queue
+-------------------
+                 2
+(1 row)
