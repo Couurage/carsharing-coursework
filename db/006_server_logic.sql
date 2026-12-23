@@ -1,5 +1,5 @@
 -- Правила применяются и при прямых SQL-запросах.
-CREATE FUNCTION carsharing.validate_rental()
+CREATE OR REPLACE FUNCTION carsharing.validate_rental()
 RETURNS trigger
 LANGUAGE plpgsql
 AS $$
@@ -14,16 +14,25 @@ BEGIN
     FROM carsharing.cars
     WHERE car_id = NEW.car_id
     FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Автомобиль не найден'
+            USING ERRCODE = '23503', CONSTRAINT = 'fk_rentals_car';
+    END IF;
 
     SELECT license_issued, license_expires
     INTO license_issued_on, license_expires_on
     FROM carsharing.clients
     WHERE client_id = NEW.client_id
     FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Клиент не найден'
+            USING ERRCODE = '23503', CONSTRAINT = 'fk_rentals_client';
+    END IF;
 
     IF TG_OP = 'INSERT' THEN
         IF vehicle.service_status <> 'operational' THEN
-            RAISE EXCEPTION 'Автомобиль недоступен' USING ERRCODE = '23514';
+            RAISE EXCEPTION 'Автомобиль недоступен'
+                USING ERRCODE = '23514', CONSTRAINT = 'rental_car_operational';
         END IF;
 
         rental_date := (NEW.started_at AT TIME ZONE 'Europe/Moscow')::date;
@@ -43,9 +52,14 @@ BEGIN
     END IF;
 
     IF NEW.ended_at IS NOT NULL THEN
+        IF NEW.end_odometer_km < vehicle.odometer_km THEN
+            RAISE EXCEPTION 'Пробег не может уменьшаться' USING ERRCODE = '23514';
+        END IF;
+
         UPDATE carsharing.cars
-        SET odometer_km = greatest(odometer_km, NEW.end_odometer_km)
-        WHERE car_id = NEW.car_id;
+        SET odometer_km = NEW.end_odometer_km
+        WHERE car_id = NEW.car_id
+          AND odometer_km IS DISTINCT FROM NEW.end_odometer_km;
     END IF;
 
     RETURN NEW;
