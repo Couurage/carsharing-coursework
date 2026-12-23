@@ -1,9 +1,9 @@
 -- Небольшой набор данных для новых таблиц.
 
-INSERT INTO carsharing.stations (station_id, code, station_name, address, latitude, longitude) VALUES
-    (1, 'MSK-CENTER', 'Центр', 'ул. Мясницкая, 10', 55.76120, 37.62440),
-    (2, 'MSK-NORTH', 'Север', 'ул. Хачатуряна, 15', 55.87310, 37.59050),
-    (3, 'MSK-WEST', 'Запад', 'Кутузовский проспект, 30', 55.74100, 37.52900);
+INSERT INTO carsharing.stations (station_id, station_name, address) VALUES
+    (1, 'Центр', 'ул. Мясницкая, 10'),
+    (2, 'Север', 'ул. Хачатуряна, 15'),
+    (3, 'Запад', 'Кутузовский проспект, 30');
 
 INSERT INTO carsharing.car_location_events (car_id, station_id, arrived_at, departed_at) VALUES
     (1, 1, '2026-09-30 20:00+03', '2026-10-01 09:00+03'),
