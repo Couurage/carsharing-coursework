@@ -14,7 +14,6 @@ erDiagram
     }
     tariffs {
         bigint tariff_id
-        text code
         text tariff_name
         numeric rub_per_minute
     }
@@ -59,11 +58,8 @@ erDiagram
     rentals ||--o{ payments : references
     stations {
         bigint station_id
-        text code
         text station_name
         text address
-        numeric latitude
-        numeric longitude
         boolean is_active
     }
     car_location_events {

@@ -7,10 +7,10 @@ INSERT INTO carsharing.clients (client_id,first_name,last_name,phone,email,drive
 (4,'Мария','Орлова','+79990000004','maria@example.test','7700000004','2023-07-01','2033-07-01'),
 (5,'Денис','Волков','+79990000005','denis@example.test','7700000005','2024-02-11','2034-02-11');
 
-INSERT INTO carsharing.tariffs (tariff_id,code,tariff_name,rub_per_minute) VALUES
-(1,'standard_2026','Стандарт 2026',8.50),
-(2,'comfort_2026','Комфорт 2026',12.00),
-(3,'premium_2026','Премиум 2026',15.00);
+INSERT INTO carsharing.tariffs (tariff_id,tariff_name,rub_per_minute) VALUES
+(1,'Стандарт 2026',8.50),
+(2,'Комфорт 2026',12.00),
+(3,'Премиум 2026',15.00);
 
 INSERT INTO carsharing.car_models (model_id,brand,model_name,seats,powertrain,tariff_id) VALUES
 (1,'Kia','Rio',5,'petrol',1),
