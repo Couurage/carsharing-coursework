@@ -12,18 +12,18 @@ INSERT INTO carsharing.tariffs (tariff_id,tariff_name,rub_per_minute) VALUES
 (2,'Комфорт 2026',12.00),
 (3,'Премиум 2026',15.00);
 
-INSERT INTO carsharing.car_models (model_id,brand,model_name,seats,powertrain,tariff_id) VALUES
-(1,'Kia','Rio',5,'petrol',1),
-(2,'Toyota','Prius',5,'hybrid',2),
-(3,'Nissan','Leaf',5,'electric',3);
+INSERT INTO carsharing.car_models (model_id,brand,model_name,powertrain,tariff_id) VALUES
+(1,'Kia','Rio','petrol',1),
+(2,'Toyota','Prius','hybrid',2),
+(3,'Nissan','Leaf','electric',3);
 
-INSERT INTO carsharing.cars (car_id,model_id,registration_plate,vin,production_year,odometer_km,service_status) VALUES
-(1,1,'A101BC77','XTA00000000000001',2022,12030,'operational'),
-(2,1,'A102BC77','XTA00000000000002',2023,8025,'operational'),
-(3,2,'A103BC77','XTA00000000000003',2021,20015,'operational'),
-(4,3,'A104BC77','XTA00000000000004',2023,5000,'operational'),
-(5,2,'A105BC77','XTA00000000000005',2020,35000,'maintenance'),
-(6,3,'A106BC77','XTA00000000000006',2024,1800,'operational');
+INSERT INTO carsharing.cars (car_id,model_id,registration_plate,vin,odometer_km,service_status) VALUES
+(1,1,'A101BC77','XTA00000000000001',12030,'operational'),
+(2,1,'A102BC77','XTA00000000000002',8025,'operational'),
+(3,2,'A103BC77','XTA00000000000003',20015,'operational'),
+(4,3,'A104BC77','XTA00000000000004',5000,'operational'),
+(5,2,'A105BC77','XTA00000000000005',35000,'maintenance'),
+(6,3,'A106BC77','XTA00000000000006',1800,'operational');
 
 INSERT INTO carsharing.rentals (rental_id,client_id,car_id,started_at,ended_at,start_odometer_km,end_odometer_km) VALUES
 (1,1,1,'2026-10-01 09:00+03','2026-10-01 09:30+03',12000,12030),
@@ -53,14 +53,14 @@ INSERT INTO carsharing.clients (client_id, first_name, last_name, phone, email, 
 (15, 'Юлия', 'Фёдорова', '+79990000015', 'client15@example.test', '7700000015', '2022-01-10', '2032-01-10'),
 (16, 'Роман', 'Белов', '+79990000016', 'client16@example.test', '7700000016', '2022-01-10', '2032-01-10');
 
-INSERT INTO carsharing.cars (car_id, model_id, registration_plate, vin, production_year, odometer_km, service_status) VALUES
-(7, 1, 'B107DE77', 'XTA00000000000007', 2022, 45000, 'operational'),
-(8, 2, 'B108DE77', 'XTA00000000000008', 2021, 60000, 'operational'),
-(9, 1, 'B109DE77', 'XTA00000000000009', 2023, 32000, 'operational'),
-(10, 3, 'B110DE77', 'XTA00000000000010', 2023, 10000, 'operational'),
-(11, 2, 'B111DE77', 'XTA00000000000011', 2019, 90000, 'retired'),
-(12, 2, 'B112DE77', 'XTA00000000000012', 2020, 75000, 'maintenance'),
-(13, 3, 'B113DE77', 'XTA00000000000013', 2024, 0, 'operational');
+INSERT INTO carsharing.cars (car_id, model_id, registration_plate, vin, odometer_km, service_status) VALUES
+(7, 1, 'B107DE77', 'XTA00000000000007', 45000, 'operational'),
+(8, 2, 'B108DE77', 'XTA00000000000008', 60000, 'operational'),
+(9, 1, 'B109DE77', 'XTA00000000000009', 32000, 'operational'),
+(10, 3, 'B110DE77', 'XTA00000000000010', 10000, 'operational'),
+(11, 2, 'B111DE77', 'XTA00000000000011', 90000, 'retired'),
+(12, 2, 'B112DE77', 'XTA00000000000012', 75000, 'maintenance'),
+(13, 3, 'B113DE77', 'XTA00000000000013', 0, 'operational');
 
 INSERT INTO carsharing.rentals (rental_id, client_id, car_id, started_at, ended_at, start_odometer_km, end_odometer_km) VALUES
 (6, 1, 1, '2026-08-01T14:00:00+03:00', '2026-08-01T14:10:00+03:00', 10000, 10000),

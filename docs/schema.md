@@ -21,7 +21,6 @@ erDiagram
         bigint model_id
         text brand
         text model_name
-        smallint seats
         text powertrain
         bigint tariff_id
     }
@@ -31,7 +30,6 @@ erDiagram
         bigint model_id
         varchar registration_plate
         varchar vin
-        smallint production_year
         integer odometer_km
         text service_status
     }
@@ -60,7 +58,6 @@ erDiagram
         bigint station_id
         text station_name
         text address
-        boolean is_active
     }
     car_location_events {
         bigint location_event_id
