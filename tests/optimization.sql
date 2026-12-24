@@ -7,6 +7,10 @@ BEGIN
         RAISE EXCEPTION 'Платежи замера не откатились';
     END IF;
 
+    IF (SELECT count(*) FROM carsharing.payments WHERE transaction_ref NOT LIKE 'demo-%') <> 67 THEN
+        RAISE EXCEPTION 'Изменилось число исходных платежей';
+    END IF;
+
     IF to_regclass('carsharing.idx_payments_paid_at') IS NULL THEN
         RAISE EXCEPTION 'Индекс отсутствует после отката';
     END IF;
