@@ -1,32 +1,82 @@
-"""Run against an initialized disposable DB; DATABASE_URL is required."""
+import argparse
 import json
 import os
 from pathlib import Path
-import statistics
+from statistics import median
 import subprocess
 
-root = Path(__file__).resolve().parents[1]
-url = os.environ['DATABASE_URL']
-args = ['psql', url, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1']
-raw = subprocess.check_output(args + ['-f', str(root / 'scripts/benchmark.sql')], text=True)
-decoder = json.JSONDecoder()
-plans = []
-remaining = raw.strip()
-while remaining:
-    plan, end = decoder.raw_decode(remaining)
-    plans.append(plan[0])
-    remaining = remaining[end:].lstrip()
-assert len(plans) == 6, len(plans)
-assert all(p['Plan']['Actual Rows'] == 548 for p in plans)
-version = subprocess.check_output(args + ['-c', 'SELECT version()'], text=True).strip()
-out = root / 'docs/results'
-out.mkdir(exist_ok=True)
-(out / 'benchmark-plans.json').write_text(json.dumps({'version': version, 'synthetic_payments': 200000, 'plans': plans}, indent=2) + '\n')
-lines = ['# Результат замеров', '', version, '', '200 000 синтетических платежей + 67 исходных. Выборка: 548 строк за 1 января 2026 UTC. Три последовательных запуска каждого варианта в одной сессии; данные одинаковые. Синтетические данные откатились.', '', '| Вариант | План | Время, мс | Медиана, мс | Буферы hit/read (корневой узел) |', '|---|---|---|---|---|']
-for label, group in [('Без индекса', plans[:3]), ('С индексом', plans[3:])]:
-    times = [p['Execution Time'] for p in group]
-    buffers = [f"{p['Plan'].get('Shared Hit Blocks', 0)}/{p['Plan'].get('Shared Read Blocks', 0)}" for p in group]
-    lines.append(f"| {label} | {group[0]['Plan']['Node Type']} | {', '.join(map(str, times))} | {statistics.median(times):.3f} | {', '.join(buffers)} |")
-lines += ['', 'Это локальный синтетический эксперимент с прогретыми данными; результаты не характеризуют production и не доказывают ускорение всех запросов. Полные планы сохранены в benchmark-plans.json.']
-(out / 'benchmark-summary.md').write_text('\n'.join(lines) + '\n')
-print('\n'.join(lines))
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def decode_results(raw):
+    decoder = json.JSONDecoder()
+    results = []
+    remaining = raw.strip()
+    while remaining:
+        result, end = decoder.raw_decode(remaining)
+        results.append(result)
+        remaining = remaining[end:].lstrip()
+    return results
+
+
+def make_report(version, baseline, measured, plans):
+    added_payments = measured['measure_payments'] - baseline['baseline_payments']
+    lines = [
+        '# Результаты замеров',
+        '',
+        version,
+        '',
+        f"Исходных платежей: {baseline['baseline_payments']}. Добавлено: {added_payments}.",
+        f"Выборка 1 января 2026 UTC: {measured['measure_rows']} строк.",
+        'Три запуска каждого варианта на одинаковых данных.',
+        '',
+        '| Вариант | План | Время, мс | Медиана, мс | Буферы hit/read |',
+        '|---|---|---|---|---|',
+    ]
+    for label, group in (('Без индекса', plans[:3]), ('С индексом', plans[3:])):
+        times = [plan['Execution Time'] for plan in group]
+        buffers = [
+            f"{plan['Plan'].get('Shared Hit Blocks', 0)}/{plan['Plan'].get('Shared Read Blocks', 0)}"
+            for plan in group
+        ]
+        lines.append(
+            f"| {label} | {group[0]['Plan']['Node Type']} | {', '.join(map(str, times))} "
+            f"| {median(times):.3f} | {', '.join(buffers)} |"
+        )
+    lines += [
+        '',
+        'Локальный замер с прогретыми данными. Полные планы сохранены в benchmark-plans.json.',
+    ]
+    return '\n'.join(lines) + '\n'
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output-dir', type=Path, default=ROOT / 'benchmark-results')
+    output = parser.parse_args().output_dir
+    args = ['psql', os.environ['DATABASE_URL'], '-X', '-qAt', '-v', 'ON_ERROR_STOP=1']
+    raw = subprocess.check_output(args + ['-f', str(ROOT / 'scripts/benchmark.sql')], text=True)
+    results = decode_results(raw)
+    if len(results) != 9:
+        raise ValueError(f'Ожидалось 9 результатов, получено {len(results)}')
+    baseline, measured, *explain, after = results
+    plans = [entry[0] for entry in explain]
+    if measured['measure_payments'] - baseline['baseline_payments'] != 200000:
+        raise ValueError('Неполная загрузка тестовых платежей')
+    if any(plan['Plan']['Actual Rows'] != measured['measure_rows'] for plan in plans):
+        raise ValueError('Планы сравнивают разные наборы строк')
+    if after['remaining_payments'] != baseline['baseline_payments']:
+        raise ValueError('Тестовые платежи не откатились')
+
+    version = subprocess.check_output(args + ['-c', 'SELECT version()'], text=True).strip()
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'benchmark-plans.json').write_text(
+        json.dumps({'version': version, 'baseline': baseline, 'measured': measured, 'plans': plans}, indent=2) + '\n'
+    )
+    report = make_report(version, baseline, measured, plans)
+    (output / 'benchmark-summary.md').write_text(report)
+    print(report, end='')
+
+
+if __name__ == '__main__':
+    main()

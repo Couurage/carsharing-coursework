@@ -12,3 +12,5 @@ htmlcov/
 .vscode/
 .DS_Store
 *.log
+
+benchmark-results/

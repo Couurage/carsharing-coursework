@@ -14,7 +14,6 @@ erDiagram
     }
     tariffs {
         bigint tariff_id
-        text code
         text tariff_name
         numeric rub_per_minute
     }
@@ -22,7 +21,6 @@ erDiagram
         bigint model_id
         text brand
         text model_name
-        smallint seats
         text powertrain
         bigint tariff_id
     }
@@ -32,7 +30,6 @@ erDiagram
         bigint model_id
         varchar registration_plate
         varchar vin
-        smallint production_year
         integer odometer_km
         text service_status
     }
@@ -59,12 +56,8 @@ erDiagram
     rentals ||--o{ payments : references
     stations {
         bigint station_id
-        text code
         text station_name
         text address
-        numeric latitude
-        numeric longitude
-        boolean is_active
     }
     car_location_events {
         bigint location_event_id

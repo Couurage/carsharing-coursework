@@ -50,6 +50,12 @@ BEGIN
         RAISE EXCEPTION 'Допущена двойная аренда';
     EXCEPTION WHEN unique_violation THEN NULL;
     END;
+    INSERT INTO payments (rental_id,amount_rub,paid_at,payment_method,transaction_ref)
+    SELECT r.rental_id, 10*t.rub_per_minute, r.started_at+interval '10 minutes',
+        'card','scale-test-finish'
+    FROM rentals r JOIN cars c USING (car_id)
+    JOIN car_models m USING (model_id) JOIN tariffs t USING (tariff_id)
+    WHERE r.rental_id=trip;
     UPDATE rentals SET ended_at=started_at+interval '10 minutes', end_odometer_km=km+3
     WHERE rental_id=trip;
     IF (SELECT odometer_km FROM cars WHERE car_id=vehicle) IS DISTINCT FROM km+3 THEN

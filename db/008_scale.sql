@@ -38,8 +38,8 @@ SELECT (ARRAY['Иван','Мария','Илья','Анна','Олег'])[1+i%5],
        date '2018-01-01' + i%1800, date '2028-01-01' + i%1800
 FROM fleet ORDER BY i;
 
-INSERT INTO cars (model_id, registration_plate, vin, production_year, odometer_km)
-SELECT model_id, tag, 'TEST0000'||tag, 2019+i%6, km FROM fleet ORDER BY i;
+INSERT INTO cars (model_id, registration_plate, vin, odometer_km)
+SELECT model_id, tag, 'TEST0000'||tag, km FROM fleet ORDER BY i;
 
 -- Используем фактические ключи, в том числе после пропусков в identity.
 CREATE TEMP TABLE trips_data ON COMMIT DROP AS
